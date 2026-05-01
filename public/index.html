@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Real-time News & Opportunity Tracking Dashboard — World news, market shifts, AI updates, and startup opportunities at a glance.">
+  <title>News & Opportunity Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="header" id="main-header">
+    <div class="header__left">
+      <div class="header__logo">
+        <span class="header__logo-icon">📡</span>
+        <div>
+          <h1 class="header__title">NewsRadar</h1>
+          <span class="header__subtitle">Intelligence Dashboard</span>
+        </div>
+      </div>
+    </div>
+    <div class="header__center">
+      <div class="search-bar" id="search-bar">
+        <svg class="search-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" class="search-bar__input" id="search-input" placeholder="Search news, markets, AI..." autocomplete="off">
+        <kbd class="search-bar__kbd">/</kbd>
+      </div>
+    </div>
+    <div class="header__right">
+      <button class="header__btn" id="btn-refresh" title="Refresh (R)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+      </button>
+      <button class="header__btn header__btn--alert" id="btn-alerts" title="Alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="header__badge" id="alert-badge" style="display:none;">0</span>
+      </button>
+      <button class="header__btn" id="btn-settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <div class="header__live">
+        <span class="header__live-dot"></span>
+        <span class="header__live-text">LIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MARKET TICKER ===== -->
+  <div class="ticker-strip" id="ticker-strip">
+    <div class="ticker-strip__inner" id="ticker-content">
+      <div class="ticker-strip__placeholder">Loading market data...</div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main" id="main-content">
+    <!-- Category Tabs -->
+    <nav class="category-tabs" id="category-tabs">
+      <button class="category-tab active" data-category="all">
+        <span class="category-tab__icon">🔥</span>
+        <span class="category-tab__label">All Feed</span>
+        <span class="category-tab__count" id="count-all">0</span>
+      </button>
+      <button class="category-tab" data-category="world_news">
+        <span class="category-tab__icon">🌍</span>
+        <span class="category-tab__label">World News</span>
+        <span class="category-tab__count" id="count-world_news">0</span>
+      </button>
+      <button class="category-tab" data-category="markets">
+        <span class="category-tab__icon">📈</span>
+        <span class="category-tab__label">Markets</span>
+        <span class="category-tab__count" id="count-markets">0</span>
+      </button>
+      <button class="category-tab" data-category="ai">
+        <span class="category-tab__icon">🤖</span>
+        <span class="category-tab__label">AI Updates</span>
+        <span class="category-tab__count" id="count-ai">0</span>
+      </button>
+      <button class="category-tab" data-category="startups">
+        <span class="category-tab__icon">🚀</span>
+        <span class="category-tab__label">Startups</span>
+        <span class="category-tab__count" id="count-startups">0</span>
+      </button>
+    </nav>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+      <!-- News Feed Column -->
+      <section class="news-feed" id="news-feed">
+        <div class="section-header">
+          <h2 class="section-title">Latest Updates</h2>
+          <span class="section-meta" id="last-updated">Updated just now</span>
+        </div>
+        <div class="news-list" id="news-list">
+          <!-- Skeleton loaders -->
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+        <button class="load-more-btn" id="load-more" style="display:none;">Load More</button>
+      </section>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Market Overview -->
+        <div class="sidebar-card" id="market-card">
+          <div class="sidebar-card__header">
+            <h3 class="sidebar-card__title">📊 Market Overview</h3>
+            <span class="sidebar-card__badge">Live</span>
+          </div>
+          <div class="market-grid" id="market-grid">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Trending -->
+        <div class="sidebar-card" id="trending-card">
+          <div class="sidebar-card__header">
+            <h3 class="sidebar-card__title">🔥 Trending Now</h3>
+          </div>
+          <div class="trending-list" id="trending-list">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="sidebar-card" id="stats-card">
+          <div class="sidebar-card__header">
+            <h3 class="sidebar-card__title">📊 Dashboard Stats</h3>
+          </div>
+          <div class="stats-grid" id="stats-grid">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===== ALERTS PANEL (Slide-in) ===== -->
+  <div class="panel-overlay" id="panel-overlay"></div>
+  <aside class="alerts-panel" id="alerts-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">🔔 Alert Settings</h2>
+      <button class="panel-close" id="panel-close">&times;</button>
+    </div>
+    <div class="panel-body">
+      <!-- Configure New Alert -->
+      <div class="panel-section">
+        <h3 class="panel-section-title">Add New Alert</h3>
+        <form id="alert-form" class="alert-form">
+          <div class="form-group">
+            <label class="form-label">Channel</label>
+            <div class="form-radio-group">
+              <label class="form-radio">
+                <input type="radio" name="alert-channel" value="email" checked>
+                <span class="form-radio__mark"></span>
+                📧 Email
+              </label>
+              <label class="form-radio">
+                <input type="radio" name="alert-channel" value="whatsapp">
+                <span class="form-radio__mark"></span>
+                💬 WhatsApp
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="alert-recipient">Recipient</label>
+            <input type="text" id="alert-recipient" class="form-input" placeholder="email@example.com or +91XXXXXXXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categories</label>
+            <div class="form-checkbox-group">
+              <label class="form-checkbox"><input type="checkbox" name="alert-cat" value="world_news" checked><span class="form-checkbox__mark"></span> 🌍 World News</label>
+              <label class="form-checkbox"><input type="checkbox" name="alert-cat" value="markets" checked><span class="form-checkbox__mark"></span> 📈 Markets</label>
+              <label class="form-checkbox"><input type="checkbox" name="alert-cat" value="ai" checked><span class="form-checkbox__mark"></span> 🤖 AI</label>
+              <label class="form-checkbox"><input type="checkbox" name="alert-cat" value="startups" checked><span class="form-checkbox__mark"></span> 🚀 Startups</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="alert-frequency">Frequency</label>
+            <select id="alert-frequency" class="form-select">
+              <option value="realtime">Real-time (on every refresh)</option>
+              <option value="hourly">Hourly digest</option>
+              <option value="daily" selected>Daily digest (8 AM)</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Save Alert</button>
+            <button type="button" class="btn btn--secondary" id="btn-test-alert">Send Test</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Active Alerts -->
+      <div class="panel-section">
+        <h3 class="panel-section-title">Active Alerts</h3>
+        <div class="alert-configs-list" id="alert-configs-list">
+          <p class="text-muted">No alerts configured yet.</p>
+        </div>
+      </div>
+
+      <!-- Alert History -->
+      <div class="panel-section">
+        <h3 class="panel-section-title">Recent History</h3>
+        <div class="alert-history-list" id="alert-history-list">
+          <p class="text-muted">No alerts sent yet.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div class="modal-overlay" id="settings-overlay"></div>
+  <div class="modal" id="settings-modal">
+    <div class="modal-header">
+      <h2 class="modal-title">⚙️ Settings</h2>
+      <button class="modal-close" id="settings-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <h3 class="settings-title">Integration Status</h3>
+        <div class="integrations-grid" id="integrations-grid">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3 class="settings-title">Refresh Intervals</h3>
+        <div class="form-group">
+          <label class="form-label">News Refresh (minutes)</label>
+          <input type="number" id="setting-news-interval" class="form-input" min="1" max="60" value="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Market Refresh (minutes)</label>
+          <input type="number" id="setting-market-interval" class="form-input" min="1" max="10" value="1">
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3 class="settings-title">Keyboard Shortcuts</h3>
+        <div class="shortcuts-list">
+          <div class="shortcut"><kbd>/</kbd> Focus search</div>
+          <div class="shortcut"><kbd>R</kbd> Refresh data</div>
+          <div class="shortcut"><kbd>1</kbd>–<kbd>5</kbd> Switch category</div>
+          <div class="shortcut"><kbd>Esc</kbd> Close panels</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATIONS ===== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ===== JS MODULES ===== -->
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/alerts.js"></script>
+  <script src="/js/settings.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
